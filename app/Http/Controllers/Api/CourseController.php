@@ -20,6 +20,10 @@ class CourseController extends Controller
      */
     public function index(Request $request)
     {
+        if ($request->user()->cannot('viewAny', Course::class)) {
+            return $this->errorResponse('You are not allowed to view courses', 403);
+        }
+
         $courses = Course::query()
             ->visibleTo($request->user())
             ->latest()
@@ -45,6 +49,11 @@ class CourseController extends Controller
     public function show(Request $request, $id)
     {
         $course = $this->findCourse($id, $request->user());
+
+        // Second layer behind visibleTo(): a hidden course is reported as missing, not forbidden.
+        if ($request->user()->cannot('view', $course)) {
+            return $this->notFoundResponse('Course', $id);
+        }
 
         return $this->successResponse(new CourseResource($course), 'Course retrieved successfully');
     }

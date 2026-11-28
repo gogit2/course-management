@@ -69,6 +69,18 @@ class PendingStudentTest extends TestCase
         $this->assertDatabaseCount('courses', 0);
     }
 
+    public function test_pending_student_cannot_update_or_delete_course(): void
+    {
+        $course = Course::factory()->create(['title' => 'Original', 'is_published' => true]);
+        Sanctum::actingAs(User::factory()->pending()->create());
+
+        $this->assertPendingRejection($this->putJson("/api/courses/{$course->id}", ['title' => 'Changed']));
+        $this->assertPendingRejection($this->deleteJson("/api/courses/{$course->id}"));
+
+        $this->assertSame('Original', $course->fresh()->title);
+        $this->assertModelExists($course);
+    }
+
     public function test_pending_student_can_log_out(): void
     {
         $token = User::factory()->pending()->create()->createToken('api-token')->plainTextToken;
