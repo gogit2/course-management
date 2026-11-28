@@ -24,18 +24,26 @@ class CoursePolicy
     }
 
     /**
-     * Only the course owner can update it.
+     * Only admins can create courses.
      */
-    public function update(User $user, Course $course): bool
+    public function create(User $user): bool
     {
-        return $user->id === $course->user_id;
+        return $user->isAdmin();
     }
 
     /**
-     * Only the course owner can delete it.
+     * Only admins can update courses (any course, regardless of who created it).
+     */
+    public function update(User $user, Course $course): bool
+    {
+        return $user->isAdmin();
+    }
+
+    /**
+     * Only admins can delete courses (any course, regardless of who created it).
      */
     public function delete(User $user, Course $course): bool
     {
-        return $user->id === $course->user_id;
+        return $user->isAdmin();
     }
 }

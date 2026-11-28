@@ -8,11 +8,17 @@ use Illuminate\Contracts\Validation\ValidationRule;
 class UpdateCourseRequest extends BaseFormRequest
 {
     /**
-     * Determine if the user is authorized to make this request.
+     * Only admins may update courses; same rule as CoursePolicy::update for every course,
+     * checked here so students get 403 before validation or the course lookup.
      */
     public function authorize(): bool
     {
-        return true;
+        return $this->user()->isAdmin();
+    }
+
+    protected function authorizationMessage(): string
+    {
+        return 'You are not allowed to update this course';
     }
 
     /**

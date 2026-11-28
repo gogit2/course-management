@@ -3,16 +3,22 @@
 namespace App\Http\Requests\Course;
 
 use App\Http\Requests\BaseFormRequest;
+use App\Models\Course;
 use Illuminate\Contracts\Validation\ValidationRule;
 
 class StoreCourseRequest extends BaseFormRequest
 {
     /**
-     * Determine if the user is authorized to make this request.
+     * Only admins may create courses (checked before validation).
      */
     public function authorize(): bool
     {
-        return true;
+        return $this->user()->can('create', Course::class);
+    }
+
+    protected function authorizationMessage(): string
+    {
+        return 'You are not allowed to create courses';
     }
 
     /**
