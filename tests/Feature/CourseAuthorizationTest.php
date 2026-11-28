@@ -24,6 +24,7 @@ class CourseAuthorizationTest extends TestCase
         $this->course = Course::factory()->for($this->owner)->create([
             'title' => 'Original title',
             'price' => 10,
+            'is_published' => true,
         ]);
     }
 

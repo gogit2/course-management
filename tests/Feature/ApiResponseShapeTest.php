@@ -53,7 +53,7 @@ class ApiResponseShapeTest extends TestCase
 
     public function test_course_success_responses(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->admin()->create();
         Sanctum::actingAs($user);
         $course = Course::factory()->for($user)->create();
 
@@ -82,7 +82,7 @@ class ApiResponseShapeTest extends TestCase
             ->assertJsonPath('message', 'Validation Error')
             ->assertJsonValidationErrors(['email', 'password']);
 
-        $user = User::factory()->create();
+        $user = User::factory()->admin()->create();
         Sanctum::actingAs($user);
         $course = Course::factory()->for($user)->create();
 
@@ -104,7 +104,8 @@ class ApiResponseShapeTest extends TestCase
 
     public function test_course_not_found_and_forbidden_responses(): void
     {
-        $course = Course::factory()->create();
+        $course = Course::factory()->create(['is_published' => true]);
+        // An approved student: the 403 comes from the admin-only delete rule.
         Sanctum::actingAs(User::factory()->create());
 
         $this->assertApiShape($this->getJson('/api/courses/999'), 404, false)
