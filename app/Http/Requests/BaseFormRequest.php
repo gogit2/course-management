@@ -17,4 +17,19 @@ class BaseFormRequest extends FormRequest
             $this->errorResponse('Validation Error', 422, null, $validator->errors()->toArray())
         );
     }
+
+    protected function failedAuthorization()
+    {
+        throw new HttpResponseException(
+            $this->errorResponse($this->authorizationMessage(), 403)
+        );
+    }
+
+    /**
+     * Message returned when authorize() denies the request.
+     */
+    protected function authorizationMessage(): string
+    {
+        return 'This action is unauthorized.';
+    }
 }
