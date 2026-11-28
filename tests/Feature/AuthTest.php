@@ -108,4 +108,75 @@ class AuthTest extends TestCase
 
         $this->postJson('/api/logout')->assertUnauthorized();
     }
+
+    public function test_registered_user_is_pending_student(): void
+    {
+        $this->postJson('/api/register', [
+            'name' => 'Ahmed',
+            'email' => 'ahmed@example.com',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+        ])
+            ->assertCreated()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('data.role', 'student')
+            ->assertJsonPath('data.status', 'pending')
+            ->assertJsonPath('errors', null);
+
+        $this->assertDatabaseHas('users', [
+            'email' => 'ahmed@example.com',
+            'role' => 'student',
+            'status' => 'pending',
+        ]);
+    }
+
+    public function test_register_ignores_role_and_status_from_request(): void
+    {
+        $this->postJson('/api/register', [
+            'name' => 'Sneaky',
+            'email' => 'sneaky@example.com',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+            'role' => 'admin',
+            'status' => 'approved',
+        ])
+            ->assertCreated()
+            ->assertJsonPath('data.role', 'student')
+            ->assertJsonPath('data.status', 'pending');
+
+        $this->assertDatabaseHas('users', [
+            'email' => 'sneaky@example.com',
+            'role' => 'student',
+            'status' => 'pending',
+        ]);
+        $this->assertDatabaseMissing('users', ['role' => 'admin']);
+    }
+
+    public function test_login_returns_role_and_status(): void
+    {
+        $user = User::factory()->admin()->create();
+
+        $this->postJson('/api/login', [
+            'email' => $user->email,
+            'password' => 'password',
+        ])
+            ->assertOk()
+            ->assertJsonPath('data.user.role', 'admin')
+            ->assertJsonPath('data.user.status', 'approved')
+            ->assertJsonMissingPath('data.user.password');
+    }
+
+    public function test_current_user_endpoint_uses_response_envelope(): void
+    {
+        $user = User::factory()->pending()->create();
+        $token = $user->createToken('api-token')->plainTextToken;
+
+        $this->withToken($token)
+            ->getJson('/api/user')
+            ->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('data.id', $user->id)
+            ->assertJsonPath('data.status', 'pending')
+            ->assertJsonPath('errors', null);
+    }
 }
