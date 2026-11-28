@@ -2,14 +2,14 @@
 	"info": {
 		"_postman_id": "ae99cc15-60f0-4497-9808-bcdfdd21b859",
 		"name": "Course Management API",
-		"description": "RESTful API for managing courses, built with Laravel and Laravel Sanctum.",
+		"description": "RESTful API for managing courses, built with Laravel and Laravel Sanctum. Run `php artisan migrate:fresh --seed`, then the Login requests in Authentication to fill the token variables.",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
 		"_exporter_id": "29904661",
 		"_collection_link": "https://gold-equinox-599867.postman.co/workspace/Team-Workspace~59212981-0619-4d14-8c62-a4475375e2b8/collection/29904661-ae99cc15-60f0-4497-9808-bcdfdd21b859?action=share&source=collection_link&creator=29904661"
 	},
 	"item": [
 		{
-			"name": "Auth",
+			"name": "Authentication",
 			"item": [
 				{
 					"name": "Register",
@@ -29,7 +29,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"name\": \"Jane Doe\",\n    \"email\": \"jane353333333@example.com\",\n    \"password\": \"password\",\n    \"password_confirmation\": \"password\"\n}"
+							"raw": "{\n    \"name\": \"Ahmed\",\n    \"email\": \"ahmed@example.com\",\n    \"password\": \"password\",\n    \"password_confirmation\": \"password\"\n}"
 						},
 						"url": {
 							"raw": "{{base_url}}/register",
@@ -39,12 +39,28 @@
 							"path": [
 								"register"
 							]
-						}
+						},
+						"description": "Always creates a Student with status pending. Any `role`/`status` in the body is ignored."
 					},
-					"response": []
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 201) {",
+									"    const body = pm.response.json();",
+									"    pm.collectionVariables.set('student_id', body.data.id);",
+									"}"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					]
 				},
 				{
-					"name": "Login",
+					"name": "Login (registered user)",
 					"event": [
 						{
 							"listen": "test",
@@ -52,7 +68,7 @@
 								"exec": [
 									"if (pm.response.code === 200) {",
 									"    const body = pm.response.json();",
-									"    pm.collectionVariables.set('auth_token_cm', body.data.token);",
+									"    pm.collectionVariables.set('pending_token', body.data.token);",
 									"}"
 								],
 								"type": "text/javascript",
@@ -76,7 +92,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"email\": \"jane353333333@example.com\",\n    \"password\": \"password\"\n}"
+							"raw": "{\n    \"email\": \"ahmed@example.com\",\n    \"password\": \"password\"\n}"
 						},
 						"url": {
 							"raw": "{{base_url}}/login",
@@ -85,6 +101,196 @@
 							],
 							"path": [
 								"login"
+							]
+						},
+						"description": "Logs in the user from Register. Saves the token as `pending_token` until an admin approves them."
+					},
+					"response": []
+				},
+				{
+					"name": "Login as Admin",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/login",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"login"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"admin@example.com\",\n    \"password\": \"password\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    const body = pm.response.json();",
+									"    pm.collectionVariables.set('admin_token', body.data.token);",
+									"}"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					]
+				},
+				{
+					"name": "Login as Approved Student",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/login",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"login"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"student@example.com\",\n    \"password\": \"password\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    const body = pm.response.json();",
+									"    pm.collectionVariables.set('student_token', body.data.token);",
+									"}"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					]
+				},
+				{
+					"name": "Login as Pending Student",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/login",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"login"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"pending@example.com\",\n    \"password\": \"password\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    const body = pm.response.json();",
+									"    pm.collectionVariables.set('pending_token', body.data.token);",
+									"}"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					]
+				},
+				{
+					"name": "Current User",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/user",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"user"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
 							]
 						}
 					},
@@ -98,7 +304,7 @@
 							"bearer": [
 								{
 									"key": "token",
-									"value": "{{auth_token_cm}}",
+									"value": "{{admin_token}}",
 									"type": "string"
 								}
 							]
@@ -126,7 +332,88 @@
 			]
 		},
 		{
-			"name": "Courses",
+			"name": "Admin — Students",
+			"item": [
+				{
+					"name": "List Students",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/students?status=pending",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"students"
+							],
+							"query": [
+								{
+									"key": "status",
+									"value": "pending"
+								}
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"description": "Admin only. `status` is optional: `pending` or `approved`. Paginated (10 per page)."
+					},
+					"response": []
+				},
+				{
+					"name": "Approve Student",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/students/{{student_id}}/approve",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"students",
+								"{{student_id}}",
+								"approve"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"description": "Admin only. Moves the student from pending to approved."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Admin — Courses",
 			"item": [
 				{
 					"name": "List Courses",
@@ -136,7 +423,7 @@
 							"bearer": [
 								{
 									"key": "token",
-									"value": "{{auth_token_cm}}",
+									"value": "{{admin_token}}",
 									"type": "string"
 								}
 							]
@@ -168,84 +455,6 @@
 					"response": []
 				},
 				{
-					"name": "Search Courses",
-					"request": {
-						"auth": {
-							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
-									"value": "{{auth_token_cm}}",
-									"type": "string"
-								}
-							]
-						},
-						"method": "GET",
-						"header": [
-							{
-								"key": "Accept",
-								"value": "application/json",
-								"type": "text"
-							}
-						],
-						"url": {
-							"raw": "{{base_url}}/courses?search=Laravel",
-							"host": [
-								"{{base_url}}"
-							],
-							"path": [
-								"courses"
-							],
-							"query": [
-								{
-									"key": "search",
-									"value": "Laravel"
-								}
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Filter Published Courses",
-					"request": {
-						"auth": {
-							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
-									"value": "{{auth_token_cm}}",
-									"type": "string"
-								}
-							]
-						},
-						"method": "GET",
-						"header": [
-							{
-								"key": "Accept",
-								"value": "application/json",
-								"type": "text"
-							}
-						],
-						"url": {
-							"raw": "{{base_url}}/courses?published=true",
-							"host": [
-								"{{base_url}}"
-							],
-							"path": [
-								"courses"
-							],
-							"query": [
-								{
-									"key": "published",
-									"value": "true"
-								}
-							]
-						}
-					},
-					"response": []
-				},
-				{
 					"name": "Create Course",
 					"event": [
 						{
@@ -268,7 +477,7 @@
 							"bearer": [
 								{
 									"key": "token",
-									"value": "{{auth_token_cm}}",
+									"value": "{{admin_token}}",
 									"type": "string"
 								}
 							]
@@ -310,7 +519,7 @@
 							"bearer": [
 								{
 									"key": "token",
-									"value": "{{auth_token_cm}}",
+									"value": "{{admin_token}}",
 									"type": "string"
 								}
 							]
@@ -344,7 +553,7 @@
 							"bearer": [
 								{
 									"key": "token",
-									"value": "{{auth_token_cm}}",
+									"value": "{{admin_token}}",
 									"type": "string"
 								}
 							]
@@ -387,7 +596,7 @@
 							"bearer": [
 								{
 									"key": "token",
-									"value": "{{auth_token_cm}}",
+									"value": "{{admin_token}}",
 									"type": "string"
 								}
 							]
@@ -408,6 +617,286 @@
 							"path": [
 								"courses",
 								"{{course_id}}"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Student",
+			"item": [
+				{
+					"name": "List Courses",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{student_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/courses?page=1",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"courses"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "1"
+								}
+							]
+						},
+						"description": "Approved students see published courses only; an unpublished course id returns 404."
+					},
+					"response": []
+				},
+				{
+					"name": "Show Course",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{student_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/courses/{{course_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"courses",
+								"{{course_id}}"
+							]
+						},
+						"description": "Approved students see published courses only; an unpublished course id returns 404."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Refused Cases",
+			"item": [
+				{
+					"name": "Pending Student → List Courses → 403",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/courses",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"courses"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{pending_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Student → Create Course → 403",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/courses",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"courses"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{student_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"title\": \"Not allowed\",\n    \"price\": 10\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Student → Update Course → 403",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/courses/{{course_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"courses",
+								"{{course_id}}"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{student_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"title\": \"Not allowed\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Student → Delete Course → 403",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/courses/{{course_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"courses",
+								"{{course_id}}"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{student_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Student → List Students → 403",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/students",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"students"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{student_token}}",
+									"type": "string"
+								}
 							]
 						}
 					},
@@ -444,8 +933,20 @@
 			"value": "http://127.0.0.1:8000/api"
 		},
 		{
-			"key": "auth_token_cm",
-			"value": "2|3yTL4N0QgrQ5cMpdiJ0guWJWBteEae9bywkxGpF69cd455a3"
+			"key": "admin_token",
+			"value": ""
+		},
+		{
+			"key": "student_token",
+			"value": ""
+		},
+		{
+			"key": "pending_token",
+			"value": ""
+		},
+		{
+			"key": "student_id",
+			"value": ""
 		},
 		{
 			"key": "course_id",
